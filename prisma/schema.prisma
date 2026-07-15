@@ -1,0 +1,94 @@
+// ============
+// Prisma Schema for CreaMod3D
+// ============
+
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["fullTextSearch"]
+}
+
+// ============
+// Data Sources
+// ============
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============
+// Models
+// ============
+
+// User Model
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String?
+  password  String
+  roles     Role[]    @default([USER])
+  models    Model[]   @relation("UserModels")
+  orders    Order[]   @relation("UserOrders")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@map("users")
+}
+
+// Role Enum
+enum Role {
+  USER
+  ADMIN
+}
+
+// Model Model
+model Model {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  price       Float
+  category    String?
+  tags        String[]
+  images      String[]
+  fileUrl     String
+  creator     User      @relation("UserModels", fields: [creatorId], references: [id])
+  creatorId   String
+  orders      Order[]   @relation("ModelOrders")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("models")
+}
+
+// Order Model
+model Order {
+  id        String   @id @default(cuid())
+  user      User     @relation("UserOrders", fields: [userId], references: [id])
+  userId    String
+  items     Json     // Array of { modelId: string, quantity: number, price: number }
+  total     Float
+  status    OrderStatus @default(PENDING)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("orders")
+}
+
+// Order Status Enum
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+// Cart Model (optional, for session-based carts)
+model Cart {
+  id        String   @id @default(cuid())
+  userId    String?
+  items     Json     // Array of { modelId: string, quantity: number }
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("carts")
+}

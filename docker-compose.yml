@@ -1,0 +1,129 @@
+version: "3.8"
+
+services:
+  # ============
+  # Frontend (Next.js)
+  # ============
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: creamod3d-frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_API_URL=http://api:4000
+    depends_on:
+      - api
+    networks:
+      - creamod3d-network
+    restart: unless-stopped
+
+  # ============
+  # Admin (Next.js)
+  # ============
+  admin:
+    build:
+      context: ./admin
+      dockerfile: Dockerfile
+    container_name: creamod3d-admin
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./admin:/app
+      - /app/node_modules
+      - /app/.next
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_API_URL=http://api:4000
+    depends_on:
+      - api
+    networks:
+      - creamod3d-network
+    restart: unless-stopped
+
+  # ============
+  # API (NestJS)
+  # ============
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: creamod3d-api
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./api:/app
+      - /app/node_modules
+      - /app/dist
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://user:password@db:5432/creamod3d?schema=public
+      - JWT_SECRET=dev_jwt_secret_12345
+      - JWT_EXPIRES_IN=1d
+    depends_on:
+      - db
+    networks:
+      - creamod3d-network
+    restart: unless-stopped
+
+  # ============
+  # Database (PostgreSQL)
+  # ============
+  db:
+    image: postgres:15-alpine
+    container_name: creamod3d-db
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=creamod3d
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - creamod3d-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d creamod3d"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ============
+  # Redis (Cache)
+  # ============
+  redis:
+    image: redis:7-alpine
+    container_name: creamod3d-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - creamod3d-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+# ============
+# Networks
+# ============
+networks:
+  creamod3d-network:
+    driver: bridge
+
+# ============
+# Volumes
+# ============
+volumes:
+  postgres_data:
+  redis_data:

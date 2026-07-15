@@ -1,0 +1,106 @@
+# 🚀 CreaMod3D GitIgnore
+
+# ============
+# OS Generated
+# ============
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ============
+# Node.js
+# ============
+node_modules/
+.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# ============
+# Next.js
+# ============
+.next/
+out/
+build/
+dist/
+
+# ============
+# NestJS
+# ============
+/dist
+
+# ============
+# Prisma
+# ============
+/prisma/migrations/**/migration_lock.toml
+
+# ============
+# Environment
+# ============
+.env
+.env.*
+!.env.example
+
+# ============
+# IDE
+# ============
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ============
+# Logs
+# ============
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ============
+# Test
+# ============
+coverage/
+.nyc_output/
+
+# ============
+# Docker
+# ============
+docker-compose.override.yml
+*.log
+
+# ============
+# OS Packages
+# ============
+*.deb
+*.rpm
+*.exe
+*.dmg
+*.iso
+
+# ============
+# Frontend
+# ============
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/node_modules/
+
+# ============
+# Admin
+# ============
+admin/.next/
+admin/out/
+admin/build/
+admin/node_modules/
+
+# ============
+# API
+# ============
+api/dist/
+api/node_modules/

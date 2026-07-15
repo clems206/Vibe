@@ -1,0 +1,23 @@
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  reactStrictMode: true,
+  swcMinify: true,
+  compiler: {
+    styledComponents: true,
+  },
+  images: {
+    domains: ['localhost'],
+    unoptimized: false,
+  },
+  // Rediriger l'API vers le backend en développement
+  async rewrites() {
+    return [
+      {
+        source: '/api/:path*',
+        destination: 'http://api:4000/api/:path*',
+      },
+    ];
+  },
+};
+
+module.exports = nextConfig;
